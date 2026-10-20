@@ -2,11 +2,11 @@
 using GHPC.State;
 using MelonLoader;
 using VanillaAssetUtil;
-using VanillaAssetUtil.ModUtil;
 using VanillaAssetUtil.AssetUtil;
+using VanillaAssetUtil.ModUtil;
 
 [assembly: MelonPriority(-500)]
-[assembly: MelonInfo(typeof(Mod), "Vanilla Asset Util", "1.0.2", "ATLAS")]
+[assembly: MelonInfo(typeof(Mod), "Vanilla Asset Util", "1.0.2A", "ATLAS")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 
 namespace VanillaAssetUtil
@@ -38,7 +38,7 @@ namespace VanillaAssetUtil
             {
                 AssetPrefabReferenceDatabase ref_db = AssetPrefabReferenceDatabase.Instance;
 
-                StateController.RunOrDefer(GameState.GameReady, new GameStateEventHandler(ref_db.ReleaseTempVanillaAssetsDeferred), GameStatePriority.Low);
+                StateController.RunOrDefer(GameState.GameReady, new GameStateEventHandler(ref_db.ReleaseTempVanillaAssetsDeferred), GameStatePriority.Lowest);
 
                 valid_scene_count = 0;
             }

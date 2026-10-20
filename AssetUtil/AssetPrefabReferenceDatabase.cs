@@ -1,9 +1,9 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using GHPC.State;
+using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
-using UnityEngine;
 
 namespace VanillaAssetUtil.AssetUtil
 {
@@ -51,11 +51,7 @@ namespace VanillaAssetUtil.AssetUtil
             if (!temp)
             {
                 LoadedAssetReferences.Add(prefab_ref);
-
-                if (TempAssetReferences.Contains(prefab_ref))
-                {
-                    TempAssetReferences.Remove(prefab_ref);
-                }
+                UnregisterTempReference(prefab_ref);
             }
         }
 
