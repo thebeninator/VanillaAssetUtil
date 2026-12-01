@@ -2,11 +2,11 @@
 using System.Linq;
 using System.Reflection;
 using GHPC;
-using GHPC.Equipment.Optics;
-using GHPC.Weapons;
-using GHPC.Thermals;
-using UnityEngine;
 using GHPC.Effects;
+using GHPC.Equipment.Optics;
+using GHPC.Thermals;
+using GHPC.Weapons;
+using UnityEngine;
 
 namespace VanillaAssetUtil.ModUtil
 {
@@ -118,26 +118,6 @@ namespace VanillaAssetUtil.ModUtil
             else
             {
                 return fcs.MainOptic;
-            }
-        }
-
-        public static void EmptyRack(GHPC.Weapons.AmmoRack rack)
-        {
-            MethodInfo removeVis = typeof(GHPC.Weapons.AmmoRack).GetMethod("RemoveAmmoVisualFromSlot", BindingFlags.Instance | BindingFlags.NonPublic);
-
-            PropertyInfo stored_clips = typeof(GHPC.Weapons.AmmoRack).GetProperty("StoredClips");
-            stored_clips.SetValue(rack, new List<AmmoType.AmmoClip>());
-
-            rack.SlotIndicesByAmmoType = new Dictionary<AmmoType, List<byte>>();
-
-            foreach (Transform transform in rack.VisualSlots)
-            {
-                AmmoStoredVisual vis = transform.GetComponentInChildren<AmmoStoredVisual>();
-
-                if (vis != null && vis.AmmoType != null)
-                {
-                    removeVis.Invoke(rack, new object[] { transform });
-                }
             }
         }
     }
