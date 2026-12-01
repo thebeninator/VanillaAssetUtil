@@ -6,7 +6,7 @@ using VanillaAssetUtil.AssetUtil;
 using VanillaAssetUtil.ModUtil;
 
 [assembly: MelonPriority(-500)]
-[assembly: MelonInfo(typeof(Mod), "Vanilla Asset Util", "1.0.2A", "ATLAS")]
+[assembly: MelonInfo(typeof(Mod), "Vanilla Asset Util", "1.0.2B", "ATLAS")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 
 namespace VanillaAssetUtil
