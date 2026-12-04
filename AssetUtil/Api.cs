@@ -2,6 +2,7 @@
 using System.Linq;
 using GHPC.Mission;
 using GHPC.Vehicle;
+using MelonLoader;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -11,6 +12,17 @@ namespace VanillaAssetUtil.AssetUtil
     {
         private static UnitPrefabLookupScriptable.UnitPrefabMetadata[] lookup_all_units;
         private static List<GameObject> cloned_vanilla_assets = new List<GameObject>();
+        private static bool called_from_here = false;
+
+        //[HarmonyPatch(typeof(AssetReference), "LoadAssetAsync")]
+        //[HarmonyPrefix]
+        //private static void LoadAssetAsyncPatch(AssetReference __instance)
+        //{
+        //    if (!called_from_here)
+        //    {
+        //        AssetPrefabReferenceDatabase.Instance.UnregisterTempReference(__instance);
+        //    }
+        //}
 
         public static Vehicle LoadVanillaVehicle(string unique_name, bool temp = false)
         {
@@ -21,10 +33,18 @@ namespace VanillaAssetUtil.AssetUtil
 
             AssetReference prefab_ref = lookup_all_units.Where(o => o.Name == unique_name).FirstOrDefault().PrefabReference;
 
+            called_from_here = true;
+                
             if (prefab_ref.Asset == null)
             {
+                MelonLogger.Msg(prefab_ref.ToString());
+
                 AssetPrefabReferenceDatabase.Instance.AddReference(prefab_ref, temp);
-                return prefab_ref.LoadAssetAsync<GameObject>().WaitForCompletion().GetComponent<Vehicle>();
+                Vehicle vic = prefab_ref.LoadAssetAsync<GameObject>().WaitForCompletion().GetComponent<Vehicle>();
+
+                called_from_here = false;
+
+                return vic;
             }
 
             if (!temp)

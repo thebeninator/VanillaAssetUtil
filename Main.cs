@@ -1,6 +1,9 @@
 ﻿using System.Linq;
+using GHPC.Mission;
 using GHPC.State;
 using MelonLoader;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
 using VanillaAssetUtil;
 using VanillaAssetUtil.AssetUtil;
 using VanillaAssetUtil.ModUtil;
@@ -14,18 +17,34 @@ namespace VanillaAssetUtil
     public class Mod : MelonMod
     {
         private int valid_scene_count = 0;
+        private static AssetReference tc_ref;
         internal static MelonPreferences_Entry<bool> legacy_mode;
 
         public override void OnInitializeMelon()
         {
             MelonPreferences_Category cfg = MelonPreferences.CreateCategory("VanillaAssetUtil");
             legacy_mode = cfg.CreateEntry<bool>("Legacy Mode", false);
-            legacy_mode.Description = "Prevents temporary vanilla assets from being unloaded, for compatiblty with mods that use the old AssetUtil.cs script";
+            legacy_mode.Description = "Prevents temporary vanilla assets from being unloaded during a mission. " +
+                "Increases memory usage but helps ensure compatibility with other mods";
         }
 
         public override void OnSceneWasLoaded(int build_idx, string scene_name)
         {
-            if (Util.MenuScreensWithLoader.Contains(scene_name)) return;
+            if (Util.MenuScreensWithLoader.Contains(scene_name))
+            {
+                if (tc_ref == null)
+                {
+                    UnitPrefabLookupScriptable lookup_all_units = Resources.FindObjectsOfTypeAll<UnitPrefabLookupScriptable>().FirstOrDefault();
+                    tc_ref = lookup_all_units?.GetPrefab("TC") ?? null;                  
+                }
+
+                if (tc_ref != null && tc_ref.Asset != null)
+                {
+                    tc_ref.ReleaseAsset();
+                }
+
+                return;
+            }
 
             valid_scene_count++;
 
