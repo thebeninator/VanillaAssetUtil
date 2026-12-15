@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using GHPC.Mission;
 using GHPC.Vehicle;
-using MelonLoader;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -12,7 +12,6 @@ namespace VanillaAssetUtil.AssetUtil
     {
         private static UnitPrefabLookupScriptable.UnitPrefabMetadata[] lookup_all_units;
         private static List<GameObject> cloned_vanilla_assets = new List<GameObject>();
-        private static bool called_from_here = false;
 
         //[HarmonyPatch(typeof(AssetReference), "LoadAssetAsync")]
         //[HarmonyPrefix]
@@ -24,7 +23,13 @@ namespace VanillaAssetUtil.AssetUtil
         //    }
         //}
 
+        [Obsolete("temp has been deprecated. All prefabs are loaded as mission persistent")]
         public static Vehicle LoadVanillaVehicle(string unique_name, bool temp = false)
+        {
+            return LoadVanillaVehicle(unique_name);
+        }
+
+        public static Vehicle LoadVanillaVehicle(string unique_name)
         {
             if (lookup_all_units == null)
             {
@@ -32,25 +37,19 @@ namespace VanillaAssetUtil.AssetUtil
             }
 
             AssetReference prefab_ref = lookup_all_units.Where(o => o.Name == unique_name).FirstOrDefault().PrefabReference;
-
-            called_from_here = true;
                 
             if (prefab_ref.Asset == null)
             {
-                MelonLogger.Msg(prefab_ref.ToString());
-
-                AssetPrefabReferenceDatabase.Instance.AddReference(prefab_ref, temp);
+                AssetPrefabReferenceDatabase.Instance.AddReference(prefab_ref);
                 Vehicle vic = prefab_ref.LoadAssetAsync<GameObject>().WaitForCompletion().GetComponent<Vehicle>();
-
-                called_from_here = false;
 
                 return vic;
             }
 
-            if (!temp)
-            {
-                AssetPrefabReferenceDatabase.Instance.UnregisterTempReference(prefab_ref);
-            }
+            //if (!temp)
+            //{
+            //    AssetPrefabReferenceDatabase.Instance.UnregisterTempReference(prefab_ref);
+            //}
 
             return (prefab_ref.Asset as GameObject).GetComponent<Vehicle>();
         }
@@ -83,7 +82,7 @@ namespace VanillaAssetUtil.AssetUtil
 
         public static GameObject CloneVanillaGameObject(string unique_name, string path)
         {
-            GameObject from = LoadVanillaVehicle(unique_name, true).gameObject;
+            GameObject from = LoadVanillaVehicle(unique_name).gameObject;
             GameObject to_clone = from.transform.Find(path).gameObject;
 
             to_clone.SetActive(false);
