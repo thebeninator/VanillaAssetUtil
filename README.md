@@ -1,14 +1,12 @@
 # VanillaAssetUtil
 ```C#
-Vehicle LoadVanillaVehicle(string unique_name, bool temp = false)
+Vehicle LoadVanillaVehicle(string unique_name)
 ```
 Loads a vanilla vehicle's prefab, returning its Vehicle component 
 
 `unique_name` is the unique name of the vehicle (as seen in `Unit.UniqueName` or `UnitPrefabMetadata.Name`)
 
-If `temp` is set to true, then the prefab will be unloaded as soon as the mission finishes loading, i.e. when `GameState.GameReady` is reached (lowest priority)
-
-Otherwise, prefabs are mission persistent and will be unloaded when the mission is exited 
+Prefabs are mission persistent and will be unloaded when the mission is exited 
 ___
 ```C#
 bool VehicleInMission(string prefab_name)
@@ -31,7 +29,7 @@ ___
 ```C#
 GameObject CloneVanillaGameObject(string unique_name, string path)
 ```
-Temporarily loads the specified vanilla vehicle and returns the cloned GameObject at the specified path
+Loads the specified vanilla vehicle and returns the cloned GameObject at the specified path. The prefab will be unloaded on mission exit
 
 `unique_name` is the unique name of the vehicle (as seen in `Unit.UniqueName` or `UnitPrefabMetadata.Name`)
 
